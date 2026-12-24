@@ -44,6 +44,7 @@ bridges:
   - name: "{{lanif_name}}"
     members: [vlan_lan]
     ip: "{{lan_prefix}}.{{lan_host}}"
+    ipv6: "{{lan_ipv6}}"
     ipv6_mtu: 1400  # for IPv6 only (does this really work?)
   - name: "{{mgmtif_name}}"
     members: [vlan_mgmt]

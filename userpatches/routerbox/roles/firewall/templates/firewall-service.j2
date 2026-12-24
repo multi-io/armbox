@@ -19,10 +19,13 @@ clear() {
     $IPTABLES -t filter -F OUTPUT
     $IPTABLES -t filter -F DROPPED
     $IPTABLES -t filter -X DROPPED
+
+    $IP6TABLES -t filter -F INPUT
 }
 
 #IPTABLES=/sbin/iptables
 IPTABLES="execlogged /sbin/iptables"
+IP6TABLES="execlogged /sbin/ip6tables"
 #IPTABLES=logged_iptables
 
 # See how we were called.
@@ -62,6 +65,13 @@ $IPTABLES -t filter -A INPUT -i {{outgoing_interface}} -p tcp --destination-port
 
 $IPTABLES -t filter -P INPUT ACCEPT
 
+### IPv6: only allow replies, ICMPv6 (needed for IPv6 to work at all) and ssh in via {{outgoing_interface}}
+
+$IP6TABLES -t filter -A INPUT -i {{outgoing_interface}} -m state --state 'ESTABLISHED,RELATED' -j ACCEPT
+$IP6TABLES -t filter -A INPUT -i {{outgoing_interface}} -p ipv6-icmp -j ACCEPT
+$IP6TABLES -t filter -A INPUT -i {{outgoing_interface}} -p tcp -m tcp --destination-port 22 -j ACCEPT
+$IP6TABLES -t filter -A INPUT -i {{outgoing_interface}} -j DROP
+
 
         touch /var/lock/subsys/myfirewall
         ;;
@@ -86,6 +96,8 @@ $IPTABLES -t filter -P INPUT ACCEPT
         $IPTABLES -t nat -vL
         echo '>>> table "mangle":'
         $IPTABLES -t mangle -vL
+        echo '>>> IPv6 table "filter":'
+        $IP6TABLES -t filter -vL
         ;;
   restart|reload)
         ;;

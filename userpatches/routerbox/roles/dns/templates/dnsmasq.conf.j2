@@ -223,6 +223,16 @@ dhcp-range={{lan_prefix}}.50,{{lan_prefix}}.150,12h
 # clients don't use SLAAC addresses.
 #enable-ra
 
+{% if lan_ipv6 %}
+# Advertise the /64 of our (static) IPv6 address on the LAN interface. Clients
+# pick their own addresses in it via SLAAC.
+enable-ra
+dhcp-range=::,constructor:{{lanif_name}},ra-stateless,ra-names,64,12h
+# default RA interval; router lifetime 0, i.e. don't advertise ourselves as an
+# IPv6 default router, because we have no IPv6 uplink
+ra-param={{lanif_name}},0,0
+{% endif %}
+
 # Supply parameters for specified hosts using DHCP. There are lots
 # of valid alternatives, so we will give examples of each. Note that
 # IP addresses DO NOT have to be in the range given above, they just

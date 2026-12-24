@@ -47,6 +47,17 @@
     # TODO replace existing lines w/ the same hostname
   notify: restart dnsmasq service
 
+- name: set up DNS mapping for our own IPv6 address
+  lineinfile:
+    path: /etc/hosts
+    regexp: '^fd\S+\s+{{item | regex_escape}}$'
+    line: "{{lan_ipv6}}   {{item}}"
+    state: "{{ 'present' if lan_ipv6 else 'absent' }}"
+  with_items:
+    - "{{local_hostname}}"
+    - "{{local_hostname}}.{{local_domainname}}"
+  notify: restart dnsmasq service
+
 - name: enable and start dnsmasq service
   systemd:
     name: dnsmasq.service

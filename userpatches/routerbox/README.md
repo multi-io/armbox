@@ -80,7 +80,7 @@ exist.
     of outgoing packets to the public-facing endpoint (requires
     changing the rule whenever the public IP changes)
   
-- IPv6
+- global IPv6 (DHCPv6 prefix delegation from the ISP); the LAN only has unique local addresses (`ula_prefix`) for now
 
 - STUN
 

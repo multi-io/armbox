@@ -3,6 +3,7 @@
 set -e
 
 IPTABLES=/sbin/iptables
+IP6TABLES=/sbin/ip6tables
 
 clear() {
     $IPTABLES -t filter -F FORWARD
@@ -18,7 +19,6 @@ case "$1" in
   start)
         echo "Starting IP routing (forwarding with NAT/masquerading)"
         echo 1 >/proc/sys/net/ipv4/ip_forward
-        echo 1 >/proc/sys/net/ipv6/conf/all/forwarding
         modprobe ipt_MASQUERADE
 
         clear
@@ -37,6 +37,13 @@ case "$1" in
         {# Let the incoming packets through the FORWARD chain. Needed because the default policy of the FORWARD chain is DROP, which is a good idea #}
         $IPTABLES -t filter -A FORWARD -i {{outgoing_interface}} -p {{pm.proto}} --destination {{pm.destip}} -m {{pm.proto}} --destination-port {{pm.destport}} -j ACCEPT
       {% endfor %}
+
+        # IPv6: same policy as for IPv4, but no NAT. Enable forwarding only once the rules are in place.
+        $IP6TABLES -t filter -P FORWARD DROP
+        $IP6TABLES -t filter -F FORWARD
+        $IP6TABLES -t filter -A FORWARD -i {{lanif_name}} -o {{outgoing_interface}} -j ACCEPT
+        $IP6TABLES -t filter -A FORWARD -i {{outgoing_interface}} -o {{lanif_name}} -m state --state 'ESTABLISHED,RELATED' -j ACCEPT
+        echo 1 >/proc/sys/net/ipv6/conf/all/forwarding
         
         ;;
 
@@ -47,11 +54,14 @@ case "$1" in
 
         echo 0 >/proc/sys/net/ipv4/ip_forward
         echo 0 >/proc/sys/net/ipv6/conf/all/forwarding
+        $IP6TABLES -t filter -F FORWARD
         ;;
 
   status)
         echo '>>> table "nat":'
         $IPTABLES -t nat -vL
+        echo '>>> IPv6 table "filter":'
+        $IP6TABLES -t filter -vL FORWARD
         ;;
 
   restart|reload)

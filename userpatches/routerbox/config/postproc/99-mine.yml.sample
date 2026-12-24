@@ -36,6 +36,13 @@ sshd_host_private_keys:
 # must be a /24
 lan_prefix: 192.168.143
 
+# IPv6 unique local address (ULA) prefix, i.e. the first 48 bits: fdXX:XXXX:XXXX.
+# The LAN uses subnet 1 of it ({{ula_prefix}}:1::/64); this machine gets
+# {{ula_prefix}}:1::{{lan_host}}. Leave empty to not assign any ULA addresses.
+# Generate a random one, once, and then keep it:
+#   python3 -c 'import secrets; h = "fd" + secrets.token_hex(5); print(":".join([h[:4], h[4:8], h[8:]]))'
+ula_prefix: "fd84:bac7:65c9"
+
 # IP address of management interface, if any.
 # Must be outside lan_prefix.
 management_ip: 192.168.112.1

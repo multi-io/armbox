@@ -133,6 +133,10 @@ start)
     ip addr add {{bridge.ip}}/24 dev {{bridge.name}}
     ip link set {{bridge.name}} up
 
+      {% if bridge.ipv6 | default('') %}
+    ip -6 addr add {{bridge.ipv6}}/64 dev {{bridge.name}}
+      {% endif %}
+
       {% if bridge.ipv6_mtu is defined %}
     echo {{bridge.ipv6_mtu}} >/proc/sys/net/ipv6/conf/{{bridge.name}}/mtu
       {% endif %}

@@ -1,6 +1,9 @@
 # name of the (bridge) interface to create to access the LAN
 lanif_name: lanif
 
+# IPv6 address of this machine in the LAN (a /64); empty if there's no ula_prefix
+lan_ipv6: "{{ (ula_prefix ~ ':1::' ~ lan_host) if ula_prefix else '' }}"
+
 # name of the manegement interface to create
 mgmtif_name: mgmt
 
