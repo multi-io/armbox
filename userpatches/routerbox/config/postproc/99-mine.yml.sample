@@ -40,6 +40,9 @@ lan_prefix: 192.168.143
 # Must be outside lan_prefix.
 management_ip: 192.168.112.1
 
+# set to true to skip the WiFi access point (hostapd) setup
+disable_accesspoint: false
+
 wlan_ssid: mywifi
 wlan_wpa_passphrase: 'supergeheim'
 

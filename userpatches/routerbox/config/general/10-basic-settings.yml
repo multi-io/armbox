@@ -27,6 +27,9 @@ local_hostname: myrouter
 local_domainname: home.mylocal
 
 
+# set to true to skip the WiFi access point (hostapd) setup
+disable_accesspoint: false
+
 wlan_wpa_passphrase: 'supergeheim'
 
 wlan_channel: 6
